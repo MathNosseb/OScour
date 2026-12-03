@@ -50,7 +50,28 @@ void    system_functions_descriptions(int argc, char **argv)
 	        kprint("2eme param -> numero du disque (1 pour le slave et 0 pour le primaire)\n");
 	        kprint("3eme param -> adresse lba\n");
 	        kprint("4eme param -> quantite de secteur a lire ou charger\n");
-	    }else if(strcmp("shutdown", argv[1]) == 0){
+	    }else if (strcmp("disk", argv[1]) == 0)
+		{
+			if (argc > 3 && strcmp("list", argv[3]) == 0)
+			{
+				kprint("affiche les partitions d un disque\n");
+				kprint("1er param -> numero du dique");
+			}
+			else if (argc > 3 && strcmp("create", argv[3]) == 0)
+			{
+				kprint("cree une partition\n");
+				kprint("1er param -> numero du disque\n");
+				kprint("2eme param -> adresse de debut LBA\n");
+				kprint("3eme param -> nombre de secteurs de la partition\n");
+				kprint("4eme param -> numero de la partition a creer (0-3)");
+			}
+			else
+			{
+				kprint("gere les disques et les partitions\n");
+				kprint("1er param -> \"parts\"\n");
+				kprint("2eme param -> list ou create");
+			}
+		}else if(strcmp("shutdown", argv[1]) == 0){
 	        kprint("eteint l'ordinateur\n");
 	        kprint("fonctionne sur VirtualBox et Qemu\n");
 	    }else{
@@ -68,6 +89,7 @@ void    system_functions_descriptions(int argc, char **argv)
 	    kprint("monitor -> affiche les ressources\n");
 	    kprint("run -> lance un programme situe dans la ram\n");
 	    kprint("ata -> lit un disque ou charge un disque en memoire\n");
+		kprint("disk -> gere la gestion de disque et de partitions\n");
 	    kprint("shutdown -> arret de l'ordinateur");
 	}
 }

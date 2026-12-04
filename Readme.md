@@ -1,6 +1,7 @@
 # Oscour
 
-Système d'exploitation x86 développé dans un but éducatif sur deux ans (entre mes 15 et 17 ans) pour comprendre le fonctionnement bas niveau d'un ordinateur.
+Système d'exploitation x86 développé dans un but éducatif sur deux ans (entre mes 15 et 17 ans) pour comprendre le fonctionnement bas niveau d'un ordinateur.<br>
+*README entièrement écrit à la main*
 
 ![demo](Gif/presentation.gif)
 
@@ -46,7 +47,7 @@ _start()                                  (main.c)
 | Bootloader | Écrit un `int` (nombre de secteurs du kernel) en `0x500`, le compteur e820 (`uint16_t`) en `0x8000` et les entrées de 24 octets à partir de `0x8004` |
 | kernel | Table des fonctions en `0x504` permet de retrouver facilement une fonction |
 
-## Fonctionnalités
+### Fonctionnalités
 - Bootloader 16 bits
 - Passage en protected mode
 - GDT
@@ -58,7 +59,7 @@ _start()                                  (main.c)
 - Chargement du kernel depuis le disque
 - Gestion de programmes externes
 
-## Technologies
+### Technologies
 - x86 Assembly
 - x86 Machine Code
 - C
@@ -67,95 +68,136 @@ _start()                                  (main.c)
 - QEMU
 - MAKEFILE
 
-## Compilation
+### Compilation
 `make` tout compiler et démarrer <br>
 `make programs` compiler uniquement le programme externe <br>
 `make link` link l'os <br>
 `make k_binary` passer de l *elf* en *bin* <br>
 `make clean` supprimer les fichiers de compilations <br>
-Compilation avec `make compile` et démarrage avec `make run` ou `make` pou
+`make flcean` `clean` + sup tous les fichiers de `Binaries/` <br>
+`make re` `fclean` et `all` <br>
+Compilation avec `make compile` et démarrage avec `make run` ou `make` pour compiler + execution
 
-## Chronologie
-Ce projet a débuté il y a un moment, en 2024 quand j'avais 15 ans, ce projet à d'abord été un moyen d'apprendre l'assembleur et les systèmes qui font fonctionner un ordinateur. La branche principal est **main**, il y a bien d'autres branches mais elles ne sont plus utilisé depuis les refactos de code.
-En 2024 je crée la première version qui se base grandement sur de l'IA et pas beaucoup sur mes connaissances personnelles. Je suis resté longtemps bloqué sur des bugs qui étaient lié à des manques de connaissance comme par exemple le nombre de secteurs lu bloqué à deux. J'ai suivi des tutoriels simple pour permettre de créer un bootloader qui boot sur un kernel basique mais en étant bloqué à 2 secteurs lu.
-(1 secteur = 512 octets)
-Le projet n'est pas allé plus loin qu'un simple bootloader bien trop complexe qui boot sur un kernel très minimaliste avec uniquement la possibilité d'écrire quelques caractères à l'écran. Puis plus tard en 2025 je reprend le projet en voulant le recoder en apprenant réellement. Je repars d'une base saine et commence à apprendre le fonctionnement d'un bootloader, d'une table **GDT**, des **rings** . J'apprend notament comment lire depuis le disque avec **CHS** et je tien un carnet de notes avec des compétences acquise. J'essaye d'utiliser l'IA un minimum et de m'appuyer sur 
-[OsDev](https://wiki.osdev.org/Expanded_Main_Page). Malheuresement je reste bloqué sur des bugs qui me semblent illogique (encore l'erreur des secteurs) j'abandonne donc le projet.
-2026 je réouvre le projet avec maintenant une meilleure connaissance du C et de l'assembleur et je remarque en relisant le code que seulement deux secteurs sont lu ce qui cause des problèmes. Je décide de repartir sur le projet avec uniquement mon ancien bootloader qui fonctionne très bien et que j'ai par la suite amélioré.
-
-## Rapport à l'IA
-J'ai voulu approfondir mes connaissances avec l'aide de l'ia sans être dépendant, elle me sert uniquement à apprendre et pas à écrire du code bêtement. Je voulais vraiment comprendre par moi même le code.
-Alors chaque ligne de code est comprise et je comprend absolument tout le code même si des parties sont assistés avec de l'ia c'est uniquement pour comprendre des concepts.
-
-# Programme
+# Documentation technique
 
 ## Le bootloader
-Le bootloader est la partie la plus vielle et la plus commenté du code, elle a été réalisé à partir de tutoriels pour apprendre à coder en assembleur puis modifié et adapté à mes besoins. Dernièrement j'ai copié collé un morceau de code de [OsDev](https://wiki.osdev.org/Expanded_Main_Page) pour récupérer des informations sur la ram disponible et autres informations systèmes.
-Le bootloader est codé en assembleur. Chaque étape du boot est documenté dans le code, de l'initialisation des registres et de l'offset au jump kernel en passant par la tables GDT. 
-La table GDT est l'unique partie du bootloader que je ne maîtrise pas encore car c'est une partie qui donne les autorisations nécessaire au fonctionnement de l'OS.
-Tout le code vient de moi  sauf la partie pour récupérer les infos de la ram qui a été fait avec le site OSDev.
-Le bootloader fait exactement 512 octets ce qui est nécessaire pour booter, il doit se finir par `55 AA`.
+Le bootloader est la partie la plus vielle et la plus commenté du code, elle a été réalisé à partir de tutoriels pour apprendre à coder en assembleur puis modifié et adapté à mes besoins. Dernièrement j'ai copié collé un morceau de code de [OsDev](https://wiki.osdev.org/Expanded_Main_Page) pour récupérer des informations sur la ram disponible et autres informations systèmes en utilisant la fonction *BIOS* `e820`<br>
+
+Une entrée `e820` :
+```C
+struct e820_entry
+{
+	uint64_t base;//Base address
+	uint64_t length;// Length of "region" (if this value is 0, ignore the entry)
+	uint32_t type;//Region "type"
+	//Type 1: Usable (normal) RAM
+	//Type 2: Reserved - unusable
+	//Type 3: ACPI reclaimable memory
+	//Type 4: ACPI NVS memory
+	//ype 5: Area containing bad memory
+	uint32_t acpi;
+} __attribute__((packed));
+```
+Le bootloader est codé en assembleur. Chaque étape du boot est documenté dans le code, de l'initialisation des registres et de l'offset au jump kernel en passant par la tables GDT. <br>
+La table GDT est l'unique partie du bootloader que je ne maîtrise pas encore bien car c'est une partie qui indique les règles sur la répartition de la ram par l'OS, mais c'est une technologie qu'on utilise pas car maintenant il y a la pagination.<br>
+
+Mon implémentation de la GDT :
+```asm
+; ---------------------
+; GDT : placer après le code (ou dans un segment dédié)
+; ---------------------
+;Totalement copié collé de github copilot (merci mon gars)
+gdt_start:
+	dq 0x0000000000000000        ; Null descriptor
+	dq 0x00CF9A000000FFFF        ; Code segment (base=0, limit=4GB, exec/read)
+	dq 0x00CF92000000FFFF        ; Data segment (base=0, limit=4GB, read/write)
+gdt_end:
+
+gdt_descriptor:
+	dw gdt_end - gdt_start - 1   ; Limit (taille - 1)
+	dd gdt_start                 ; Adresse base
+```
+Donc l'os initialise la RAM de manière a faire chevaucher le code exécutable et les données lisible en vu de l'implémentation futur de pagination<br>
+Tout le code vient de moi  sauf la partie pour récupérer les infos de la ram qui a été fait avec le site OSDev a partir de [cette page](https://wiki.osdev.org/Detecting_Memory_(x86)#BIOS_Function:_INT_0x15,_EAX_=_0xE820)
+Le bootloader fait exactement 512 octets ce qui est nécessaire pour booter.<br>
+Il doit se finir par `55 AA` Pour être détecté comme bootable.<br>
+Les partitions sont placé dans le bootsector [voir disque](#Disque)
 
 ## Le kernel
 Je ne vais pas revenir sur chaque fichiers et fonctions du kernel mais il fonctionne ainsi:<br>
-Le kernel.c est le fichier qui est executé en premier, la fonction `_start()` est la fonction d'entrée du code et est placé à *0x1000* soit à 1 Ko.<br> Tout le kernel est chargé dans la ram à cet endroit, la stack est placé dans l autre sens et grandit vers les adresses basse, vers le kernel dans la ram. Son pointeur est placé à ***0x80000***, le kernel fini actuellement à ***0x300E***, donc en stack on a ***0x80000 - 0x300E*** (à l'heure actuelle ça depend de la taille du kernel), ce qui laisse ***0x7CFF2*** octets libre d'espace stack soit 511986 Octets de stack.<br>
-Le kernel gère les Inputs / Outputs avec un affichage en VGA *(80x25)*, les inputs sont gérés avec les scancodes, et permettent de remplir un buffer de 256 octets, ce buffer est donné à un fichier d'execution de commandes quand la touche ***Entrée*** est pressée, ce qui déclenche l'éxécution de la commande. Il y a donc un système de découpage de *strings*. 
-On retrouve un système basique d'allocation de mémoire dynamique. Pourquoi basique car il ré-alloue difficilement la mémoire causant des erreurs de mémoires. Cela n'arrive jamais car l'Os est très peu gourmand en ressources (quelques dizaines d'octets au maximum). Mais il est présent et fonctionnel.<br>
-Les ressources en haut a droite représente des informations système (memory manager).<br>
+Le kernel.c est le fichier qui est executé en premier, la fonction `_start()` est la fonction d'entrée du code et est placé à *0x1000* soit à 1 Ko.<br> Tout le kernel est chargé dans la ram à cet endroit.
+
+### Clavier
+Le clavier est lu **par polling** (aucune interruption). Le code utilise les **scancodes set 1** et une table **QWERTY US**.
+
+Constantes :
+| Constante | Valeur | Touche |
+|---|---|---|
+| `SC_BACKSPACE` | `0x0E` | Retour arrière |
+| `SC_TAB` | `0x0F` | Tabulation |
+| `SC_ENTER` | `0x1C` | Entrée |
+| `SC_SPACE` | `0x39` | Espace |
+
+Le clavier est principalement géré par ces fonctions :<br>
+```C
+//Lit le registre d'état 0x64. Renvoie 1 si le bit 0 est à 1 (un octet attend sur 0x60), sinon 0
+int detect_buffer();
+//Lit 0x60. Variables locales : scanCode (octet brut)
+//key (scanCode & 0x7F, le code de la touche)
+//bit7 (1 = touche relâchée, 0 = touche pressée)
+//Renvoie key uniquement au relâchement, à l'appui, renvoie 0xFF que le shell ignore
+uint8_t get_scancode();
+// Converti les scancode en lettre
+char scanCodeToChar(uint8_t scanCode);
 ```
-heap ... octets //quantité de heap alloué
-stack ... octets //distance entre esp et le pointeur initial
-dispo ... Mo //ram total de l'ordinateur
-tot ... octets//quantité déployé d'adresse même libéré par l'allocateur de mémoire
-
-print ... //position dans la ram du programme d'affichage de texte (print)
+```
+Appui sur 'a'     → octet 0x1E (bit7=0) → get_scancode() = 0xFF (ignoré)
+Relâche de 'a'    → octet 0x9E (bit7=1) → get_scancode() = 0x1E → scanCodeToChar = 'a'
 ```
 
-## Les programmes
-Oscour peut lancer des programmes externes, il suffit de rajouter les programmes compilés en code machine
-x86 32 bits dans le code final de l os, de verifier sa position et sa taille et d'executer la commande<br>
-`load (emplacement) (taille)` puis `run (emplacement ram) (taille)`<br>
-Par exemple il y a un programme externe déjà présent dans l'os, on peut le lancer avec:<br>
-`load 2c00 49` puis `run (emplacement ram) 49`<br>
+Conséquences : pas d'auto-répétition, et le caractère apparaît au relâchement. Les touches étendues (préfixe `0xE0`, flèches…) ne sont pas gérées.
 
-Dans un premier temps Oscour va prendre le programme et le mettre dans la heap, il alloue un espace pour 
-le programme, il affiche le contenu en hexa du programme et nous donne son adresse dans la heap.<br>
-L'execution lance le programme comme une fonction externe. <br>
-Ce code asm compile avec [mon Compilateur](https://github.com/MathNosseb/asm-compiler) et peut afficher hello world
+| Scancodes | Caractères |
+|---|---|
+| `0x02`–`0x0B` | `1 2 3 4 5 6 7 8 9 0` |
+| `0x10`–`0x19` | `q w e r t y u i o p` |
+| `0x1E`–`0x26` | `a s d f g h j k l` |
+| `0x2C`–`0x32` | `z x c v b n m` |
+| `SC_SPACE` / `SC_TAB` / `SC_ENTER` / `SC_BACKSPACE` | `' '` / `'\t'` / `'\n'` / `'\b'` |
+| autre | `0` (ignoré par le shell) |
+
+Pas de Shift, pas de majuscules, pas de ponctuation. Sur un clavier physique AZERTY, la touche étiquetée `A` renvoie `'q'`.
+
+### Disque
+L'os a un système de disque, lecture, écriture. On peut lire via l'interface IDE un disque ATA.<br>
+Pour ecrire je suis en train d'implémenter un système de partition FAT32.<br>
+L'os gère les partitions avec MBR, donc 4 secteurs par disque. L'os peut gérer les fonctions, en créant de nouvelles.
+
+### Partitions
+Une partition en ASM et la structure d'une partition en C :
 ```asm
-start:
-	mov eax, 0x6C6C6548; les lettres Hell en little endian
-	mov [0x520], eax; on met les lettres dans la memoire a un espace libre
-	;le placement dans la mémoire est fait avec un espace toujours libre mais
-	;attention car ça peut corompre la mémoire d'écrire n'importe ou
-	;il vaut mieux ecrire dans la stack et recuperer le pointeur avec esp
-	mov eax, 0x6F77206F ; lettres o wo
-	mov [0x524], eax; placer en memoire
-	mov eax, 0x21646C72; rld!
-	mov [0x528], eax; placer en memoire
-	mov eax, 0x00; 0, fin de string
-	mov [0x532], eax; mettre en memoire
-	mov eax, [0x504]; mettre l adresse de la fonction sys print OScour dans eax
-	mov ecx, 0x520; mettre l adresse de la string dans ecx
-	push ecx ; mettre ecx sur la stack
-	call eax; appel de la fonction systeme print
-	pop ecx ; decrementer le stack pointer
-	ret ; revenir au code C
+db 0x80;partition active
+db 0xFF, 0xFF, 0xFF;start CHS inactif
+db 0xDA;type de partition (ici raw data)
+db 0xFF, 0xFF, 0xFF; end CHS inactif
+dd 0x00000000; start LBA
+dd 0x00000001; nombre de secteurs
+```
+```C
+struct  partition
+{
+	uint8_t		flag;
+	uint8_t		start_high_chs;
+	uint16_t	start_low_chs;
+	uint8_t		partition_type;
+	uint8_t		end_high_chs;
+	uint16_t	end_low_chs;
+	uint32_t	start_lba;
+	uint32_t	sec_count;
+}__attribute__((packed));
 ```
 
-
-## Mon compilateur
-J'ai créé un compilateur permettant de créer des programmes pour mon os
-[Mon Compilateur](https://github.com/MathNosseb/asm-compiler), ce compilateur permet juste de déplacer
-des valeurs dans des registres et la ram, on peut facilement écrire un programme qui affiche du texte
-à l'écran avec.
-
-## Disque
-L'os a un système de disque, lecture, écriture. On peut lire via l'interface IDE un disque ATA
-Pour ecrire je suis en train d'implémenter un système de partition FAT32. L'os gère les partitions avec
-MBR, donc 4 secteurs par disque. L'os peut gérer les fonctions, en créer de nouvelles.
-
-## FAT32
+### FAT32
 Le FAT32 est géré par un premier secteur qui indique comment l'os traite la partition
 
 | OFFSET | TAILLE | VALEUR | UTILISATION | NOM |
@@ -179,6 +221,147 @@ Le FAT32 est géré par un premier secteur qui indique comment l'os traite la pa
 | 48 | 2 | 1 | Secteur FSInfo | BPB_FSInfo |
 | 50 | 2 | 6 | Secteur de sauvegarde du Boot Sector | BPB_BkBootSec |
 | 52 | 12 | 0 | Réservé | BPB_Reserved |
+
+### Map Mémoire
+La map de la mémoire au boot avant de passer en mode `protégé`
+```
+ADRESSE PHYSIQUE                         MÉMOIRE
+────────────────────────────────────────────────────────
+0x00000000 ┌──────────────────────────┐
+           │ Real Mode IVT            │  1 KB
+           │ Interrupt Vector Table   │
+0x00000400 ├──────────────────────────┤
+           │ BDA (BIOS Data Area)     │  256 B
+0x00000500 ├──────────────────────────┤
+           │                          │
+           │                          │
+           │      Usable Memory       │  510.75 KB
+           │                          │
+0x00007C00 │  ┌────────────────────┐  │
+           │  │     Bootloader     │  │  512 B
+0x00007E00 │  └────────────────────┘  │
+           │                          │
+0x00080000 ├──────────────────────────┤
+           │ EBDA                     │  128 KB
+           │ Extended BIOS Data Area  │
+0x000A0000 ├──────────────────────────┤
+           │ Video Memory             │  128 KB
+           │                          │
+           │  0xB0000 - 0xB7FFF       │
+           │  Monochrome Video Memory │
+           │                          │
+           │  0xB8000 - 0xBFFFF       │
+           │  Color Video Memory      │
+0x000C0000 ├──────────────────────────┤
+           │ Video BIOS               │  32 KB
+0x000C8000 ├──────────────────────────┤
+           │ BIOS Expansions          │  160 KB
+0x000F0000 ├──────────────────────────┤
+           │ Motherboard BIOS         │  64 KB
+0x00100000 └──────────────────────────┘
+           1 MB
+```
+
+### Le Shell
+Il y a un minishell qui n'est pas en user-space mais qui sert à rendre l'Os utilisable.
+| Commande | Paramètres | Utilisation |
+| --- | --- | --- |
+| `man` | `Commande` | Affiche la documentation de la <br>commande passé en argument |
+| `clear` | `None` | Efface l'écran |
+| `echo` | `Text` | Affiche le texte passé en argument |
+| `info` | `None` | Affiche la bannière d'Oscour |
+| `allocate` | `Size` | Alloue la quantité de mémoire passé<br> en argument dans la heap |
+| `free` | `Adress` | Libère la mémoire à l'adresse passé<br> en argument |
+| `dump` | `None` | Dump la heap |
+| `monitor` | `None` | Affiche les ressources de l'ordinateur |
+| `run` | `Adress` | Exécute le code a l'adresse passé<br> en argument |
+| `ata` | `Action`<br> `Disk num`<br> `Start LBA`<br> `Sectors count` | Affiche ou  charge un nombre<br> de secteur d'un disque |
+| `disk` | `Action`<br> `depend (go man)` | Gère les disque et les partitions |
+| `shutdown` | `None` | Arrête l'ordinateur |
+
+### Erreurs kernel
+```c
+void KERNEL_PANIC(const char *s)
+```
+
+Affiche la tête de mort rouge (`kernel_panic_art`), puis `"KERNEL PANIC"` et le message `s` en rouge, puis boucle sur `hlt` pour toujours.
+
+| Message | Émetteur | Cause |
+|---|---|---|
+| `finder canarie` | `find_free_bloc` | Canari du bloc visité corrompu |
+| `canarie suivant` | `find_free_bloc` | Canari du bloc suivant corrompu (typiquement un débordement du bloc courant) |
+| `ALLOCATION trop petite` | `allocate` | `size < 0` (le message est trompeur : la taille est négative, pas petite) |
+| `Memoire pleine` | `allocate` | La heap ne peut plus s'étendre |
+| `FREE hors tas` | `free` | Adresse inférieure au début de la heap |
+| `FREE canarie` | `free` | Pas de canari valide en `adr - 28` (mauvaise adresse ou corruption) |
+| `FREE double free` | `free` | Bloc déjà libre |
+| `Erreur Canarie dans coalition memoire` | `mem_coalition` | Canari corrompu rencontré pendant la fusion |
+| `pas assez de ram` | `set_e820_entries` | Aucune région utilisable avec `base != 0` |
+| `DIVISION PAR 0 EN RING 0`| *Intéruptions* |Division par 0 en ring 0|
+| `BOUND RANGE EXCEED` | *Interruptions* | Dépassement de limite de plage |
+| `INSTRUCTION INVALIDE` | *Interruptions* | Instruction processeur invalide |
+| `DOUBLE FAULT` | *Interruptions* | Double faute : une exception survient pendant le traitement d'une autre exception |
+| `TSS INVALIDE` | *Interruptions* | Segment TSS invalide |
+| `STACK SEGMENT FAULT` | *Interruptions* | Erreur liée au segment de pile |
+| `GENERAL PROTECTION FAULT` | *Interruptions* | Violation générale de protection mémoire ou de privilèges |
+| `PAGE FAULT` | *Interruptions* | Accès mémoire invalide ou non autorisé |
+| `ALIGNEMENT CHECK` | *Interruptions* | Accès mémoire non aligné |
+| `CONTROL PROTECTION EXCEPTION` | *Interruptions* | Violation d'une protection liée au flot de contrôle |
+
+## Les programmes
+Oscour peut lancer des programmes externes, il suffit de rajouter les programmes compilés en code machine
+x86 32 bits dans le code final de l os, de verifier sa position et sa taille et d'executer la commande<br>
+`ata load (disque) (lba) (taille)` puis `run (emplacement ram)`<br>
+Par exemple il y a un programme externe déjà présent dans l'os, on peut le lancer avec:<br>
+`ata load 1 0 1` puis `run (emplacement ram)`<br>
+Pour obtenir l'adresse dans la ram il suffit de faire `dump` pour dump la heap et voir ou a été alloué le code
+
+Le programme qui est exécuté est codé en asm et compilé avec mon propre compilateur<br>
+(code changé pour repasser temporairement a une compilation standart avec `nasm`)<br>
+Ce code asm compile avec [mon Compilateur](https://github.com/MathNosseb/asm-compiler) et peut afficher hello world
+```asm
+start:
+	mov eax, 0x6C6C6548; les lettres Hell en little endian
+	mov [0x520], eax; on met les lettres dans la memoire a un espace libre
+	;le placement dans la mémoire est fait avec un espace toujours libre mais
+	;attention car ça peut corompre la mémoire d'écrire n'importe ou
+	;il vaut mieux ecrire dans la stack et recuperer le pointeur avec esp
+	mov eax, 0x6F77206F ; lettres o wo
+	mov [0x524], eax; placer en memoire
+	mov eax, 0x21646C72; rld!
+	mov [0x528], eax; placer en memoire
+	mov eax, 0x00; 0, fin de string
+	mov [0x532], eax; mettre en memoire
+	mov eax, [0x504]; mettre l adresse de la fonction sys print OScour dans eax
+	mov ecx, 0x520; mettre l adresse de la string dans ecx
+	push ecx ; mettre ecx sur la stack
+	call eax; appel de la fonction systeme print
+	pop ecx ; decrementer le stack pointer
+	ret ; revenir au code C
+```
+
+### Mon compilateur
+J'ai créé un compilateur permettant de créer des programmes pour mon os
+[Mon Compilateur](https://github.com/MathNosseb/asm-compiler), ce compilateur permet juste de déplacer
+des valeurs dans des registres et la ram, on peut facilement écrire un programme qui affiche du texte
+à l'écran avec.<br>
+Pour le moment il est codé en python mais par la suite il sera porté en C et le code pourra être compilé depuis mon OS.
+
+## Chronologie
+Ce projet a débuté il y a un moment, en 2024 quand j'avais 15 ans, ce projet à d'abord été un moyen d'apprendre l'assembleur et les systèmes qui font fonctionner un ordinateur.<br>
+En 2024 je crée la première version qui se base grandement sur de l'IA et pas beaucoup sur mes connaissances personnelles. Je suis resté longtemps bloqué sur des bugs qui étaient lié à des manques de connaissance comme par exemple le nombre de secteurs lu bloqué à deux. J'ai suivi des tutoriels simple pour permettre de créer un bootloader qui boot sur un kernel basique mais en étant bloqué à 2 secteurs lu.<br>
+La première version du code est dans une autre branche du projet `OsCour-v1`<br>
+Le projet n'est pas allé plus loin qu'un simple bootloader bien trop complexe qui boot sur un kernel très minimaliste avec uniquement la possibilité d'écrire quelques caractères à l'écran.<br>
+Puis plus tard en 2025 je reprend le projet en voulant le recoder en apprenant réellement. Je repars d'une base saine et commence à apprendre le fonctionnement d'un bootloader, d'une table **GDT**, des **rings** . J'apprend notament comment lire depuis le disque avec **CHS** et je tien un carnet de notes avec des compétences acquise.<br>J'essaye d'utiliser l'IA un minimum et de m'appuyer sur 
+[OsDev](https://wiki.osdev.org/Expanded_Main_Page). Malheuresement je reste bloqué sur des bugs qui me semblaient illogique (encore l'erreur des secteurs) j'abandonne donc le projet.<br>
+2026 je réouvre le projet avec maintenant une meilleure connaissance du C et de l'assembleur et je remarque en relisant le code que seulement deux secteurs sont lu ce qui cause des problèmes. Je décide de repartir sur le projet avec uniquement mon ancien bootloader qui fonctionne très bien et que j'ai par la suite amélioré.
+
+## Rapport à l'IA
+J'ai voulu approfondir mes connaissances avec l'aide de l'ia sans être dépendant, elle me sert uniquement à apprendre et pas à écrire du code bêtement. Je voulais vraiment comprendre par moi même le code.
+Alors chaque ligne de code est comprise et je comprend absolument tout le code même si des parties sont assistés avec de l'ia.<br>
+Le soucis de l'Osdev c'est la complexité à trouver de la documentation qui ne soit pas le manuel de 5364 pages d'intel. <br>
+Pour trouver comment faire tel action l'utilisation de l'IA est très importante et permet de me donner de la doc plus accessible et plus compréhensible<br>
+[si ça vous intéresse de voir la fameuse doc d'intel](https://cdrdv2.intel.com/v1/dl/getContent/671200?utm_source=chatgpt.com)
 
 # Mon avis
 Ce projet m'a énormément apporté notamment dans les compétences de logique et développement dans le bas niveau (proche de la machine). Je recommanderai ce projet à des personnes expérimentées pour éviter de se décourager comme j'ai pu le faire au début du projet. Si vous souhaitez tout de même réaliser ce projet je recommande de lire beaucoup de documentation sur les fonctionnements de chaque système pour ne pas se faire submerger par les exigences d'un tel projet. C'est un projet qui est vraiment très difficile et qui demande une grande connaissance de technologies difficilement compréhensible, mais cela reste un excellent moyen pour apprendre une grande quantité de choses.

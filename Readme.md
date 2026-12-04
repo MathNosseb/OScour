@@ -1,6 +1,6 @@
 # Oscour
 
-Système d'exploitation x86 développé dans un but éducatif sur deux ans (entre mes 15 et 17 ans) pour comprendre le fonctionnement bas niveau d'un ordinateur.<br>
+Système d'exploitation x86 développé dans un but éducatif sur trois ans (entre mes 15 et 18 ans) pour comprendre le fonctionnement bas niveau d'un ordinateur.<br>
 *README entièrement écrit à la main*
 
 ![demo](Gif/presentation.gif)

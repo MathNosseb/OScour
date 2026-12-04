@@ -1,7 +1,4 @@
 #pragma once
+#include "../../sys/struct.h"
 
-struct boot_record
-{
-	//fait 1 secteur et est le premier (lba = 0)
-
-};
+void	fill_FAT_sector(void *adr);

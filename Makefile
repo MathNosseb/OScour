@@ -10,7 +10,7 @@ RAM = 4M
 vpath %.c $(sort $(dir $(SOURCES)))
 vpath %.asm $(sort $(dir $(ASM_SOURCES)))
 
-all : compile
+all : compile run
 	
 compile :
 	$(MAKE) $(OBJS)
@@ -27,7 +27,6 @@ compile :
 	printf "$$(printf '%02x' $$secteurs)" | xxd -r -p | dd of=Binaries/os.bin bs=1 seek=167 conv=notrunc; \
 	printf "$$(printf '%02x' $$secteurs)" | xxd -r -p | dd of=Binaries/os.bin bs=1 seek=458 conv=notrunc
 	truncate -s 1M Binaries/os.bin
-	$(MAKE) run
 
 programs :
 	nasm -f bin Programs/program.asm -o disk.bin

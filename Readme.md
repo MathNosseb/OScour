@@ -4,6 +4,48 @@ Système d'exploitation x86 développé dans un but éducatif sur deux ans (entr
 
 ![demo](Gif/presentation.gif)
 
+## Vue d'ensemble
+
+OScour est un mini-noyau écrit en C (avec quelques instructions `asm` inline). Il :
+
+1. démarre depuis un bootloader ;
+2. affiche une bannière ASCII ;
+3. lit la carte mémoire du BIOS (e820) et installe une heap avec un allocateur maison ;
+4. lance un shell (ring 0) interactif (`root@local:`) piloté au clavier par *polling*.
+
+| Aspect | Choix dans le code |
+|---|---|
+| Mode CPU | Protégé 32 bits, ring 0 uniquement |
+| Interruptions | KERNEL PANIC uniquement |
+| Multitâche | Non (Pour le moment) |
+| Protection mémoire | Détection de corruption uniquement |
+| Écran | Mode texte VGA, mémoire vidéo en `0xB8000` |
+| Disque | ATA PIO, LBA 28 bits, FAT, canal primaire (ports `0x1F0`–`0x1F7`) |
+| Bibliothèque standard | Aucune : `strlen`, `memset`, `itoa`, `allocate`, `free`… sont réécrits |
+
+### Flux de démarrage
+
+```
+Bootloader   							  (boot.asm)
+  ├─ lit la carte mémoire BIOS (e820) → 0x8000 (compteur) / 0x8004 (entrées)
+  ├─ écrit le nombre de secteurs du kernel → 0x500
+  ├─ charge le kernel en RAM (à 0x1000) et saute à _start
+  ▼
+_start()                                  (main.c)
+  1. load_art()          affiche la bannière
+  2. init_entry()        Interruptions
+  3. init_memory_info()  e820 → heap_start / heap_max / actual_adr ; affiche secteurs et stack
+  3. put_fonctions()     FUNCTIONS_TABLE[0] = kprint
+  4. shell_loop()        boucle infinie, ne retourne jamais
+```
+
+### Valeurs écrites en mémoire (brut)
+
+| Fichier | utilisation |
+|---|---|
+| Bootloader | Écrit un `int` (nombre de secteurs du kernel) en `0x500`, le compteur e820 (`uint16_t`) en `0x8000` et les entrées de 24 octets à partir de `0x8004` |
+| kernel | Table des fonctions en `0x504` permet de retrouver facilement une fonction |
+
 ## Fonctionnalités
 - Bootloader 16 bits
 - Passage en protected mode
@@ -23,11 +65,15 @@ Système d'exploitation x86 développé dans un but éducatif sur deux ans (entr
 - NASM
 - GCC
 - QEMU
+- MAKEFILE
 
 ## Compilation
-Le programme compile et se lance avec le fichier `run.sh` il suffit de lui donner les droits et de l'éxécuter.
-J'aurai pu passer sur un MakeFile mais la compilation était présente depuis le début et la changer n'était pas
-dans mes objectifs du projet.
+`make` tout compiler et démarrer <br>
+`make programs` compiler uniquement le programme externe <br>
+`make link` link l'os <br>
+`make k_binary` passer de l *elf* en *bin* <br>
+`make clean` supprimer les fichiers de compilations <br>
+Compilation avec `make compile` et démarrage avec `make run` ou `make` pou
 
 ## Chronologie
 Ce projet a débuté il y a un moment, en 2024 quand j'avais 15 ans, ce projet à d'abord été un moyen d'apprendre l'assembleur et les systèmes qui font fonctionner un ordinateur. La branche principal est **main**, il y a bien d'autres branches mais elles ne sont plus utilisé depuis les refactos de code.
@@ -103,6 +149,36 @@ J'ai créé un compilateur permettant de créer des programmes pour mon os
 [Mon Compilateur](https://github.com/MathNosseb/asm-compiler), ce compilateur permet juste de déplacer
 des valeurs dans des registres et la ram, on peut facilement écrire un programme qui affiche du texte
 à l'écran avec.
+
+## Disque
+L'os a un système de disque, lecture, écriture. On peut lire via l'interface IDE un disque ATA
+Pour ecrire je suis en train d'implémenter un système de partition FAT32. L'os gère les partitions avec
+MBR, donc 4 secteurs par disque. L'os peut gérer les fonctions, en créer de nouvelles.
+
+## FAT32
+Le FAT32 est géré par un premier secteur qui indique comment l'os traite la partition
+
+| OFFSET | TAILLE | VALEUR | UTILISATION | NOM |
+| --- | --- | --- | --- | --- |
+| 11 | 2 | 512 | Octets par secteur | BPB_BytsPerSec |
+| 13 | 1 | 8 | Secteurs par cluster | BPB_SecPerClus |
+| 14 | 2 | 32 | Secteurs réservés | BPB_RsvdSecCnt |
+| 16 | 1 | 2 | Nombre de FAT | BPB_NumFATs |
+| 17 | 2 | 0 | Entrées racine (inutilisé) | BPB_RootEntCnt |
+| 19 | 2 | 0 | Total secteurs 16 bits (inutilisé) | BPB_TotSec16 |
+| 21 | 1 | 248 | Type de média | BPB_Media |
+| 22 | 2 | 0 | Taille FAT 16 bits (inutilisé) | BPB_FATSz16 |
+| 24 | 2 | 63 | Secteurs par piste | BPB_SecPerTrk |
+| 26 | 2 | 255 | Nombre de têtes | BPB_NumHeads |
+| 28 | 4 | 40 | Secteurs précédant la partition | BPB_HiddSec |
+| 32 | 4 | À calculer | Nombre total de secteurs | BPB_TotSec32 |
+| 36 | 4 | À calculer | Taille d'une FAT en secteurs | BPB_FATSz32 |
+| 40 | 2 | 0 | Options des FAT | BPB_ExtFlags |
+| 42 | 2 | 0 | Version FAT | BPB_FSVer |
+| 44 | 4 | 2 | Cluster du répertoire racine | BPB_RootClus |
+| 48 | 2 | 1 | Secteur FSInfo | BPB_FSInfo |
+| 50 | 2 | 6 | Secteur de sauvegarde du Boot Sector | BPB_BkBootSec |
+| 52 | 12 | 0 | Réservé | BPB_Reserved |
 
 # Mon avis
 Ce projet m'a énormément apporté notamment dans les compétences de logique et développement dans le bas niveau (proche de la machine). Je recommanderai ce projet à des personnes expérimentées pour éviter de se décourager comme j'ai pu le faire au début du projet. Si vous souhaitez tout de même réaliser ce projet je recommande de lire beaucoup de documentation sur les fonctionnements de chaque système pour ne pas se faire submerger par les exigences d'un tel projet. C'est un projet qui est vraiment très difficile et qui demande une grande connaissance de technologies difficilement compréhensible, mais cela reste un excellent moyen pour apprendre une grande quantité de choses.

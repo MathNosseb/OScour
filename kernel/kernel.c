@@ -24,9 +24,7 @@ void	_start(void)
 	load_art();
 	init_entry();
 	init_memory_info();
-	char data[512];
-	fill_FAT_sector(&data);
-	write_ata(1, 0, (uint8_t *)&data, 512);
+	create_fat32_partition(0);
 	put_fonctions();
 	shell_loop();
 }

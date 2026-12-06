@@ -176,7 +176,7 @@ L'os gère les partitions avec MBR, donc 4 secteurs par disque. L'os peut gérer
 ### Partitions
 Une partition en ASM et la structure d'une partition en C :
 ```asm
-db 0x80;partition active
+db 0x80;partition bootable
 db 0xFF, 0xFF, 0xFF;start CHS inactif
 db 0xDA;type de partition (ici raw data)
 db 0xFF, 0xFF, 0xFF; end CHS inactif
@@ -199,6 +199,8 @@ struct  partition
 
 ### FAT32
 Le FAT32 est géré par un premier secteur qui indique comment l'os traite la partition
+[La documentation de FAT](https://academy.cba.mit.edu/classes/networking_communications/SD/FAT.pdf)
+(voir [page 7](https://academy.cba.mit.edu/classes/networking_communications/SD/FAT.pdf#page=7) pour le boot sector et BPB)
 
 | OFFSET | TAILLE | VALEUR | UTILISATION | NOM |
 | --- | --- | --- | --- | --- |
@@ -212,7 +214,7 @@ Le FAT32 est géré par un premier secteur qui indique comment l'os traite la pa
 | 22 | 2 | 0 | Taille FAT 16 bits (inutilisé) | BPB_FATSz16 |
 | 24 | 2 | 63 | Secteurs par piste | BPB_SecPerTrk |
 | 26 | 2 | 255 | Nombre de têtes | BPB_NumHeads |
-| 28 | 4 | 40 | Secteurs précédant la partition | BPB_HiddSec |
+| 28 | 4 | À calculer | Secteurs précédant la partition | BPB_HiddSec |
 | 32 | 4 | À calculer | Nombre total de secteurs | BPB_TotSec32 |
 | 36 | 4 | À calculer | Taille d'une FAT en secteurs | BPB_FATSz32 |
 | 40 | 2 | 0 | Options des FAT | BPB_ExtFlags |
@@ -221,6 +223,14 @@ Le FAT32 est géré par un premier secteur qui indique comment l'os traite la pa
 | 48 | 2 | 1 | Secteur FSInfo | BPB_FSInfo |
 | 50 | 2 | 6 | Secteur de sauvegarde du Boot Sector | BPB_BkBootSec |
 | 52 | 12 | 0 | Réservé | BPB_Reserved |
+| 64 | 1 | 128 | Numéro du lecteur physique | BS_DrvNum |
+| 65 | 1 | 0 | Réservé | BS_Reserved1 |
+| 66 | 1 | 41 | Signiature | BS_BootSig |
+| 67 | 4 | A généré | Identifiant du volume | BS_VolID |
+| 71 | 11 | A généré | Nom du volume | BS_VolLab |
+| 82 | 8 | `FAT32   ` | Type de système de fichier | BS_FilSysType |
+| 90 | 420 | 0 | Code du bootloader FAT32 | BS_BootCode |
+| 510 | 2 | 0xAA55 | Signature de boot | BS_BootSign |
 
 ### Map Mémoire
 La map de la mémoire au boot avant de passer en mode `protégé`

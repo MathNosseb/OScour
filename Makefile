@@ -7,6 +7,7 @@ ASM_OBJS = $(addprefix Binaries/, $(notdir $(ASM_SOURCES:.asm=.o)))
 CFLAGS = -m32 -ffreestanding -fno-pie -nostdlib -O0
 CFLAGS += -Wall -Wextra -Wno-builtin-declaration-mismatch
 RAM = 4M
+DISK = 1M
 vpath %.c $(sort $(dir $(SOURCES)))
 vpath %.asm $(sort $(dir $(ASM_SOURCES)))
 
@@ -25,8 +26,8 @@ compile :
 	truncate -s $$(( $$secteurs * 512 )) Binaries/kernel.bin; \
 	cat Binaries/bootloader.bin Binaries/kernel.bin > Binaries/os.bin; \
 	printf "$$(printf '%02x' $$secteurs)" | xxd -r -p | dd of=Binaries/os.bin bs=1 seek=167 conv=notrunc; \
-	printf "$$(printf '%02x' $$secteurs)" | xxd -r -p | dd of=Binaries/os.bin bs=1 seek=458 conv=notrunc
-	truncate -s 1M Binaries/os.bin
+	printf '%02x' $$((secteurs + 1)) | xxd -r -p | dd of=Binaries/os.bin bs=1 seek=458 conv=notrunc
+	truncate -s $(DISK) Binaries/os.bin
 
 programs :
 	nasm -f bin Programs/program.asm -o disk.bin

@@ -51,5 +51,11 @@ struct t_disk_info	*get_disk_info(int disk_num)
 	disk->sector_number = drive[60] | ((uint32_t)drive[61] << 16);
 	disk->disk_number = disk_num;
 	disk->part = get_partitions(disk_num);
+	if (!disk->part)
+	{
+		free(disk->name);
+		free(disk);
+		return (NULL);
+	}
 	return (disk);
 }

@@ -30,7 +30,7 @@ compile :
 	truncate -s $(DISK) Binaries/os.bin
 
 programs :
-	nasm -f bin Programs/program.asm -o disk.bin
+	nasm -f bin Programs/program.asm -o Binaries/second_disk.bin
 
 link :
 	ld -m elf_i386 -T linker.ld -o Binaries/kernel.elf $(OBJS) $(ASM_OBJS)
@@ -39,7 +39,7 @@ k_binary :
 	objcopy -O binary Binaries/kernel.elf Binaries/kernel.bin
 
 run :
-	qemu-system-x86_64 -enable-kvm -cpu host -m $(RAM) -monitor stdio -drive format=raw,file=Binaries/os.bin -drive format=raw,file=disk.bin,if=ide
+	qemu-system-x86_64 -enable-kvm -cpu host -m $(RAM) -monitor stdio -drive format=raw,file=Binaries/os.bin -drive format=raw,file=Binaries/second_disk.bin,if=ide
 
 Binaries/%.o : %.asm | Binaries
 	$(ASM) -f elf32 $< -o $@

@@ -71,8 +71,16 @@ void	create_fat32_partition(int disk_num)
 		if (FAT_size)
 		{
 			memset(&buff, 0, 512);
+			kput_number(new->start_lba);
 			fill_FAT_sector(&buff, new->start_lba, new->sec_count, FAT_size);
 			write_ata(disk_num, new->start_lba, (uint8_t *)&buff, 512);
+			uint32_t FAT[128];
+			memset(&FAT, 0, 512);
+			FAT[0] = 0x0FFFFFF8;
+			FAT[1] = 0x0FFFFFFF;
+			FAT[2] = 0x0FFFFFF8;
+			write_ata(disk_num, new->start_lba + 32, (uint8_t *)&FAT, 512);
+			write_ata(disk_num, new->start_lba + 32 + FAT_size, (uint8_t *)&FAT, 512);
 		}
 		else
 			kprint("Erreur disque trop petit");

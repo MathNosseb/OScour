@@ -57,3 +57,9 @@ fclean : clean
 	rm -f Binaries/*
 
 re : fclean all
+
+mount :
+	udisksctl loop-setup --file Binaries/os.bin
+
+umount :
+	udisksctl loop-delete -b /dev/loop0

@@ -18,7 +18,7 @@ fill_FAT_sector:
 	mov byte [eax + 21], 248;Media
 	mov word [eax + 22], 0;FATSz16
 	mov word [eax + 24], 63;SecPerTrk
-	mov word [eax + 26], 255;NumHeads
+	mov word [eax + 26], 16;NumHeads
 	mov dword [eax + 28], ecx;HiddSec
 	mov ecx, [esp + 12]
 	mov dword [eax + 32], ecx;TotSec32
@@ -36,7 +36,10 @@ fill_FAT_sector:
 	mov byte [eax + 65], 0;Reserved1
 	mov byte [eax + 66], 41;BootSig
 	mov dword [eax + 67], 0x16092008;VolID A CHANGER VERS UNE VALEUR ALEATOIRE
-	mov word [eax + 71], 0x534F;VolLab
+	mov dword [eax + 71], 0x20202053;VolLab
+	mov dword [eax + 75], 0x20202020;VolLab
+	mov word  [eax + 79], 0x2020;VolLab
+	mov byte  [eax + 81], 0x20;VolLab
 	mov dword [eax + 82], 0x33544146;FilSysType
 	mov dword [eax + 86], 0x20202032;FilSysType
 	mov word [eax + 510], 0xAA55;BootSign

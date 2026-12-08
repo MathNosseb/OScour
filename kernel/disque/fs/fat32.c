@@ -71,16 +71,70 @@ void	create_fat32_partition(int disk_num)
 		if (FAT_size)
 		{
 			memset(&buff, 0, 512);
-			kput_number(new->start_lba);
 			fill_FAT_sector(&buff, new->start_lba, new->sec_count, FAT_size);
 			write_ata(disk_num, new->start_lba, (uint8_t *)&buff, 512);
 			uint32_t FAT[128];
 			memset(&FAT, 0, 512);
 			FAT[0] = 0x0FFFFFF8;
-			FAT[1] = 0x0FFFFFFF;
-			FAT[2] = 0x0FFFFFF8;
+			FAT[1] = END_OF_FILE;
+			FAT[2] = END_OF_FILE;
+			FAT[3] = END_OF_FILE;
+			FAT[4] = END_OF_FILE;
 			write_ata(disk_num, new->start_lba + 32, (uint8_t *)&FAT, 512);
 			write_ata(disk_num, new->start_lba + 32 + FAT_size, (uint8_t *)&FAT, 512);
+			t_directory directory;
+			directory.attributes = 0x10;
+			directory.nt_reserved = 0;
+			directory.creation_time_tenth = 0;
+			directory.creation_date = 0;
+			directory.creation_time = 0;
+			directory.last_access_date = 0;
+			directory.first_cluster_high = (uint32_t)4 >> 16;
+			directory.first_cluster_low = (uint32_t)4 & 0xFFFF;
+			directory.write_date = 0;
+			directory.write_time = 0;
+			directory.file_size = 0;
+			memcpy(directory.name, "DOSSIER    ", 11);
+			uint32_t	start_data_lba = new->start_lba + 32 + FAT_size + FAT_size;
+			//+ 8 pour etre a cluster[1]
+			//cluster 0 reservé
+			//cluster 1 reservé
+			write_ata(disk_num, start_data_lba, (uint8_t *)&directory, sizeof(directory));
+			char buffer[512];
+			memset(buffer, 0, sizeof(buffer));
+			t_directory current = {
+				.name = {'.', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '},
+				.attributes = 0x10,
+				.nt_reserved = 0,
+				.creation_time_tenth = 0xAF,
+				.creation_time = 0xBE1A,
+				.creation_date = 0x875D,
+				.last_access_date = 0x875D,
+				.first_cluster_high = 0,
+				.write_time = 0xBE1A,
+				.write_date = 0x875D,
+				.first_cluster_low = 4,
+				.file_size = 0
+			};
+
+			t_directory parent = {
+				.name = {'.', '.', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '},
+				.attributes = 0x10,
+				.nt_reserved = 0,
+				.creation_time_tenth = 0xAF,
+				.creation_time = 0xBE1A,
+				.creation_date = 0x875D,
+				.last_access_date = 0x875D,
+				.first_cluster_high = 0,
+				.write_time = 0xBE1A,
+				.write_date = 0x875D,
+				.first_cluster_low = 0,
+				.file_size = 0
+			};
+			memcpy(buffer, (char *)&current, sizeof(t_directory));
+			memcpy(buffer + sizeof(t_directory), (char *)&parent, sizeof(t_directory));
+			write_ata(disk_num, start_data_lba + 16, (uint8_t *)&buffer, 512);
+	
 		}
 		else
 			kprint("Erreur disque trop petit");

@@ -18,7 +18,7 @@ fill_FAT_sector:
 	mov byte [eax + 21], 248;Media
 	mov word [eax + 22], 0;FATSz16
 	mov word [eax + 24], 63;SecPerTrk
-	mov word [eax + 26], 16;NumHeads
+	mov word [eax + 26], 255;NumHeads
 	mov dword [eax + 28], ecx;HiddSec
 	mov ecx, [esp + 12]
 	mov dword [eax + 32], ecx;TotSec32

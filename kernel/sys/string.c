@@ -43,6 +43,19 @@ void    *memset(void *p, int data, unsigned int size)
 	return (p);
 }
 
+void	*memcpy(char *dest, char *source, int size)
+{
+	int	i;
+
+	i = 0;
+	while (i < size)
+	{
+	    dest[i] = source[i];
+	    i++;
+	}
+	return (dest);
+}
+
 char    *strcpy(char *destination, char *source)
 {
 	int i;

@@ -5,6 +5,106 @@ Système d'exploitation x86 développé dans un but éducatif sur trois ans (ent
 
 ![demo](Gif/presentation.gif)
 
+```mermaid
+	flowchart TD
+
+	subgraph group_startup["Startup and shell"]
+	node_kernel["Kernel entry<br/>[kernel.c]"]
+	node_banner["Startup banner<br/>[banner.c]"]
+	node_shell["Interactive shell<br/>[shell.c]"]
+	node_manual["Command manual<br/>[man.c]"]
+	node_programs["External programs<br/>[programs.c]"]
+	end
+
+	subgraph group_hardware["Hardware I/O"]
+	node_keyboard["Keyboard polling<br/>[keyboard.c]"]
+	node_vga["VGA text output<br/>[vga.c]"]
+	end
+
+	subgraph group_storage["Disk and filesystem"]
+	node_disk["ATA disk I/O<br/>[disk.c]"]
+	node_diskinfo["Disk information<br/>[disk_infos.c]"]
+	node_partitions["MBR partitions<br/>[partitions.c]"]
+	node_fat32["FAT32 support<br/>[fat32.c]"]
+	end
+
+	subgraph group_memory["Memory management"]
+	node_memoryinit["Memory initialization<br/>[mem.c]"]
+	node_e820["E820 memory map<br/>[e820.c]"]
+	node_allocator["Heap allocator<br/>[allocator.c]"]
+	node_meminfo["Memory information<br/>[mem_info.c]"]
+	end
+
+	subgraph group_runtime["Kernel services"]
+	node_interrupts["Interrupt handling<br/>[interuption.c]"]
+	node_interruptlist["Interrupt list<br/>[list_interupt.c]"]
+	node_strings["String utilities<br/>[string.c]"]
+	node_hex["Hex utilities<br/>[hex.c]"]
+	node_lists["List utilities<br/>[list.c]"]
+	node_structures["Low-level types and I/O<br/>[struct.c]"]
+	end
+
+	node_bootloader(("Bootloader"))
+	node_user(("Shell user"))
+	node_diskdevice[("ATA disk")]
+
+	node_bootloader -->|"loads and jumps"| node_kernel
+	node_kernel -->|"shows banner"| node_banner
+	node_kernel -->|"initializes"| node_interrupts
+	node_kernel -->|"initializes"| node_memoryinit
+	node_kernel -->|"creates partition"| node_fat32
+	node_kernel -->|"enters loop"| node_shell
+	node_user -->|"enters commands"| node_shell
+	node_shell -->|"polls input"| node_keyboard
+	node_shell -->|"routes help"| node_manual
+	node_shell -->|"routes commands"| node_programs
+	node_shell -->|"displays output"| node_vga
+	node_kernel -.->|"prints startup details"| node_vga
+	node_memoryinit -->|"reads memory map"| node_e820
+	node_memoryinit -->|"uses heap allocator"| node_allocator
+	node_memoryinit -->|"uses memory info"| node_meminfo
+	node_disk -->|"reads and writes"| node_diskdevice
+	node_disk -->|"uses partition data"| node_partitions
+	node_diskinfo -->|"queries disk I/O"| node_disk
+	node_fat32 -.->|"uses disk interface"| node_disk
+	node_interrupts -->|"uses registry"| node_interruptlist
+
+	click node_kernel "https://github.com/mathnosseb/oscour/blob/main/kernel/kernel.c"
+	click node_banner "https://github.com/mathnosseb/oscour/blob/main/kernel/app/banner.c"
+	click node_shell "https://github.com/mathnosseb/oscour/blob/main/kernel/app/shell.c"
+	click node_manual "https://github.com/mathnosseb/oscour/blob/main/kernel/app/man.c"
+	click node_programs "https://github.com/mathnosseb/oscour/blob/main/kernel/app/programs.c"
+	click node_keyboard "https://github.com/mathnosseb/oscour/blob/main/kernel/input/keyboard.c"
+	click node_vga "https://github.com/mathnosseb/oscour/blob/main/kernel/output/vga.c"
+	click node_disk "https://github.com/mathnosseb/oscour/blob/main/kernel/disque/disk.c"
+	click node_diskinfo "https://github.com/mathnosseb/oscour/blob/main/kernel/disque/disk_infos.c"
+	click node_partitions "https://github.com/mathnosseb/oscour/blob/main/kernel/disque/partitions.c"
+	click node_fat32 "https://github.com/mathnosseb/oscour/blob/main/kernel/disque/fs/fat32.c"
+	click node_memoryinit "https://github.com/mathnosseb/oscour/blob/main/kernel/mem/mem.c"
+	click node_e820 "https://github.com/mathnosseb/oscour/blob/main/kernel/mem/e820.c"
+	click node_allocator "https://github.com/mathnosseb/oscour/blob/main/kernel/mem/allocator.c"
+	click node_meminfo "https://github.com/mathnosseb/oscour/blob/main/kernel/mem/mem_info.c"
+	click node_interrupts "https://github.com/mathnosseb/oscour/blob/main/kernel/sys/interuptions/interuption.c"
+	click node_interruptlist "https://github.com/mathnosseb/oscour/blob/main/kernel/sys/interuptions/list_interupt.c"
+	click node_strings "https://github.com/mathnosseb/oscour/blob/main/kernel/sys/string.c"
+	click node_hex "https://github.com/mathnosseb/oscour/blob/main/kernel/sys/hex.c"
+	click node_lists "https://github.com/mathnosseb/oscour/blob/main/kernel/sys/list.c"
+	click node_structures "https://github.com/mathnosseb/oscour/blob/main/kernel/sys/struct.c"
+
+	classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+	classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+	classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+	classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+	classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+	classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+	classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
+	class node_kernel,node_banner,node_shell,node_manual,node_programs,node_user toneBlue
+	class node_keyboard,node_vga,node_diskdevice toneAmber
+	class node_disk,node_diskinfo,node_partitions,node_fat32 toneMint
+	class node_memoryinit,node_e820,node_allocator,node_meminfo toneRose
+	class node_interrupts,node_interruptlist,node_strings,node_hex,node_lists,node_structures,node_bootloader toneIndigo
+```
+
 ## Vue d'ensemble
 
 OScour est un mini-noyau écrit en C (avec quelques instructions `asm` inline). Il :

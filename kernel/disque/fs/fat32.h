@@ -4,10 +4,18 @@
 
 //uniquement pour ecrire ou calculer
 //sinon lire get_part_info()
-#define RESERVED_SECTOR 32
-#define SECTORS_PER_CLUSTER 8
+#define RESERVED_SECTOR 	32
+#define SECTORS_PER_CLUSTER	8
 
-#define END_OF_FILE 0x0FFFFFFF
+#define END_OF_FILE	0x0FFFFFFF
+
+#define ATTR_READ_ONLY	0x01
+#define ATTR_HIDDEN		0x02
+#define ATTR_SYSTEM		0x04
+#define ATTR_VOLUME_ID	0x08
+#define ATTR_DIRECTORY	0x10
+#define ATTR_ARCHIVE	0x20
+#define ATTR_LFN		0x0F
 
 typedef struct __attribute__((packed))	s_fat_directory_entry
 {

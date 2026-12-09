@@ -1,7 +1,7 @@
 #include "fat32.h"
 #include "fat_info.h"
 
-t_fat_info	*get_part_info(struct partition FAT_part, int disk_num)
+t_fat_info	*get_FAT_info(struct partition FAT_part, int disk_num)
 {
 	t_fat_info  *fat_info;
 	uint8_t     *BPB;

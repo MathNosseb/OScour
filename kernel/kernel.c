@@ -15,8 +15,7 @@ static void	put_fonctions(void)
 	*table = (void *)kprint;
 }
 
-__attribute__((section(".text.entry")))
-void	_start(void)
+void	kernel_main(void)
 {
 	init_entry();
 	load_art();

@@ -9,10 +9,8 @@ void	put_disk_infos(int disk_num)
 	kprint(disk->name);
 	put_size(disk->sector_number * 512);
 	kprint(" ");
-	put_partitions(disk->part);
-	free(disk->part);
-	free(disk->name);
-	free(disk);
+	put_partitions(disk->parts);
+	free_disk_info(disk);
 }
 
 struct t_disk_info	*get_disk_info(int disk_num)
@@ -50,12 +48,21 @@ struct t_disk_info	*get_disk_info(int disk_num)
 	disk->name[i] = '\0';
 	disk->sector_number = drive[60] | ((uint32_t)drive[61] << 16);
 	disk->disk_number = disk_num;
-	disk->part = get_partitions(disk_num);
-	if (!disk->part)
+	disk->parts = get_partitions(disk_num);
+	if (!disk->parts)
 	{
 		free(disk->name);
 		free(disk);
 		return (NULL);
 	}
 	return (disk);
+}
+
+void	free_disk_info(struct t_disk_info *disk_info)
+{
+	if (!disk_info)
+		return ;
+	free(disk_info->name);
+	free(disk_info->parts);
+	free(disk_info);
 }

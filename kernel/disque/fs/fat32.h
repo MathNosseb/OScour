@@ -2,8 +2,11 @@
 #include "../../sys/struct.h"
 #include "../disk.h"
 
-#define SECTORS_PER_CLUSTER 8
+//uniquement pour ecrire ou calculer
+//sinon lire get_part_info()
 #define RESERVED_SECTOR 32
+#define SECTORS_PER_CLUSTER 8
+
 #define END_OF_FILE 0x0FFFFFFF
 
 typedef struct __attribute__((packed))	s_fat_directory_entry
@@ -22,4 +25,5 @@ typedef struct __attribute__((packed))	s_fat_directory_entry
 	uint32_t	file_size;
 }	t_directory;
 
-void	create_fat32_partition(int disk_num);
+void		create_fat32_partition(int disk_num);
+

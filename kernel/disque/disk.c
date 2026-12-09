@@ -62,7 +62,11 @@ void	write_ata_at(int disk_num, uint64_t offset, uint8_t *data, uint32_t size)
 	}
 }
 
-
+/// @brief Ecrit dans le disque choisis
+/// @param disk_num numero du disque
+/// @param lba adresse d ecriture
+/// @param data données a écrire
+/// @param size taille en octet a ecrire
 void	write_ata(int disk_num, uint32_t lba, uint8_t *data, uint32_t size)
 {
 	uint8_t		last;

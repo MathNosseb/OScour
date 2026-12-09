@@ -332,6 +332,18 @@ Le FAT32 est géré par un premier secteur qui indique comment l'os traite la pa
 | 90 | 420 | 0 | Code du bootloader FAT32 | BS_BootCode |
 | 510 | 2 | 0xAA55 | Signature de boot | BS_BootSign |
 
+Attention a spécifier une taille de disque de plus de 65 525 clusters
+si vous montez le .bin sinon il peut y avoir des comportements indéfinis.
+
+```
+This is the one and only way that FAT type is determined. There is no such thing as a FAT12 volume
+that has more than 4084 clusters. There is no such thing as a FAT16 volume that has less than 4085
+clusters or more than 65,524 clusters. There is no such thing as a FAT32 volume that has less than
+65,525 clusters. If you try to make a FAT volume that violates this rule, Microsoft operating systems
+will not handle them correctly because they will think the volume has a different type of FAT than
+what you think it does.
+```
+
 ### Map Mémoire
 La map de la mémoire au boot avant de passer en mode `protégé`
 ```
@@ -475,5 +487,10 @@ Pour trouver comment faire tel action l'utilisation de l'IA est très importante
 
 # Mon avis
 Ce projet m'a énormément apporté notamment dans les compétences de logique et développement dans le bas niveau (proche de la machine). Je recommanderai ce projet à des personnes expérimentées pour éviter de se décourager comme j'ai pu le faire au début du projet. Si vous souhaitez tout de même réaliser ce projet je recommande de lire beaucoup de documentation sur les fonctionnements de chaque système pour ne pas se faire submerger par les exigences d'un tel projet. C'est un projet qui est vraiment très difficile et qui demande une grande connaissance de technologies difficilement compréhensible, mais cela reste un excellent moyen pour apprendre une grande quantité de choses.
+
+# Sources
+
+ - [FAT documentation](https://www.ercankoclar.com/wp-content/uploads/2017/11/Microsoft-Extensible-Firmware-Initiative-FAT32-File-System-Specification-ANA-KAYNAK.pdf)
+ - [FAT32 documentation](https://www.ercankoclar.com/wp-content/uploads/2017/11/Microsoft-Extensible-Firmware-Initiative-FAT32-File-System-Specification-ANA-KAYNAK.pdf)
 
 [![Visitors](https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FMathNosseb%2FOScour&countColor=%23263759)](https://visitorbadge.io/status?path=https%3A%2F%2Fgithub.com%2FMathNosseb%2FOScour)

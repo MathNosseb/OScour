@@ -1,0 +1,88 @@
+[BPS][Reserved]    [---FAT1--][--FAT2--]    [DATA]
+[------32-----]    [((N+2)*4+511)/512*2]    [--N-]
+
+FAT[0] et FAT[1] sont reservé
+FAT[0] = 0x0FFFFFF8 -> signifie disque dur
+FAT[1] = 0x0FFFFFFF -> signifie propre
+
+FAT[2] = cluster[2]
+on ne peut pas avoir cluster 0 ni cluster 1 sinon on se retrouve dans la FAT2
+car si fat[x] = 0 eh ba ca veut dire qu il est libre alors que ca pourrait juste 
+etre le cluster 0, donc 0 et 1 on peut pas avoir en cluster
+on commence au cluster 2
+
+si tu lui dit d aller au cluster 2 il t envoie au cluster 0 physique
+Un cluster fait 8 secteur
+
+chaque cluster contien des directory table qui indique
+ou se trouve un certain fichier ou dossier.
+Dans la directory table on stocke l'adresse du premier cluster du fichier.
+
+Pour chaque dossier il y a deux entrées spéciales: "." et ".."
+la premier donne le cluster actuel et la deuxieme le cluster parent
+voir page https://academy.cba.mit.edu/classes/networking_communications/SD/FAT.pdf#page=27
+
+le cluster 0 et le cluster 1 sont reservé
+il est important de noter que le nombre de cluster donne le type de FAT a utiliser sur 
+les systemes.
+
+"This is the one and only way that FAT type is determined. There is no such thing as a FAT12 volume
+that has more than 4084 clusters. There is no such thing as a FAT16 volume that has less than 4085
+clusters or more than 65,524 clusters. There is no such thing as a FAT32 volume that has less than
+65,525 clusters. If you try to make a FAT volume that violates this rule, Microsoft operating systems
+will not handle them correctly because they will think the volume has a different type of FAT than
+what you think it does."
+
+une entree FAT a 0 veut dire libre
+une entree FAT entre 2 et MAX veut dire occupé
+une entree FAT a 0xFFFFFF7 veut dire defectif
+une entree FAT entre 0xFFFFFF8 et 0xFFFFFFE veut dire reservé (peut etre considéré comme EOF)
+une entree FAT a 0xFFFFFFFF veut dire FIN de fichier
+
+la premiere directory_entry doit etre set a RootCluster
+
+VOICI UN EXEMPLE :
+
+Cluster 2 — ROOT
+Offset	Nom	FirstCluster
+0	documents	3
+32	images	4
+64	musique	5
+
+
+Cluster 3 — documents
+Offset	Nom	FirstCluster
+0	.	3
+32	..	0
+64	projets	7
+96	notes.txt	13
+
+
+Cluster 4 — images
+Offset	Nom	FirstCluster
+0	.	4
+32	..	0
+64	vacances	10
+96	logo.png	14
+
+
+Cluster 5 — musique
+Offset	Nom	FirstCluster
+0	.	5
+32	..	0
+64	song.mp3	15
+
+
+Cluster 7 — documents/projets
+Offset	Nom	FirstCluster
+0	.	7
+32	..	3
+64	main.c	16
+96	Makefile	17
+
+
+Cluster 10 — images/vacances
+Offset	Nom	FirstCluster
+0	.	10
+32	..	4
+64	plage.png	18

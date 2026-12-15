@@ -35,3 +35,5 @@ typedef struct __attribute__((packed))	s_fat_directory_entry
 
 t_partition	*create_fat32_partition(int disk_num);
 
+uint32_t	find_free_cluster(t_partition *part, int disk_number);
+

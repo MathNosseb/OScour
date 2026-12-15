@@ -21,6 +21,7 @@ void	kernel_main(void)
 	load_art();
 	init_memory_info();
 	t_partition *fat_part = create_fat32_partition(0);
+	kput_number(find_free_cluster(fat_part, 0));
 	free(fat_part);
 	put_fonctions();
 	shell_loop();

@@ -43,14 +43,14 @@ void    *memset(void *p, int data, unsigned int size)
 	return (p);
 }
 
-void	*memcpy(char *dest, char *source, int size)
+void	*memcpy(void *dest, void *source, int size)
 {
 	int	i;
 
 	i = 0;
 	while (i < size)
 	{
-	    dest[i] = source[i];
+	    ((uint8_t *)dest)[i] = ((uint8_t *)source)[i];
 	    i++;
 	}
 	return (dest);

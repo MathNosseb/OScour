@@ -1,9 +1,40 @@
 #include "fat32.h"
 #include "fat_info.h"
 
-uint32_t	find_free_cluster(t_partition part)
+uint32_t	find_free_cluster(t_partition *part, int disk_number)
 {
+	uint32_t	cluster;
+	t_fat_info	*fat_info;
+	uint32_t	*FAT;
+
 	
+	fat_info = get_FAT_info(*part, disk_number);
+	if (!fat_info)
+		return (0);
+	FAT = load_ata(disk_number, part->start_lba + fat_info->RsvdSecCnt, fat_info->FATSz32);
+	if (!FAT)
+	{
+		free(fat_info);
+		return (0);
+	}
+	cluster = fat_info->RootClus;
+	while (cluster < fat_info->FATSz32 * fat_info->BytePerSec / 4)
+	{
+		//4 premiers bits reserve + uniquement les secteurs utilisables
+		if (!(FAT[cluster] > 0x0FFFFFF0 && FAT[cluster] < 0x0FFFFFF6) &&
+			FAT[cluster] != 0x0FFFFFF7 && FAT[cluster] < 0x0FFFFFEF &&
+			(FAT[cluster] & 0x0FFFFFFF) == 0)
+		{
+			free(FAT);
+			free(fat_info);
+			return (cluster);
+		}
+		cluster++;
+	}
+	free(FAT);
+	free(fat_info);
+	kprint("pas de cluster libre trouve\n");
+	return (0);
 }
 
 /*

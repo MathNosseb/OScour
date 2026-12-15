@@ -19,14 +19,14 @@ t_fat_info	*get_FAT_info(t_partition FAT_part, int disk_num)
 		free(BPB);
 		return (NULL);
 	}
-	memcpy(fat_info->OemName, (char *)(BPB + 3), 8);
+	memcpy(fat_info->OemName, BPB + 3, 8);
 	fat_info->OemName[8] = '\0';
-	memcpy((char *)fat_info->BytePerSec, (char *)(BPB + 11), 2);
-	memcpy((char *)fat_info->SecPerClust, (char *)(BPB + 13), 1);
-	memcpy((char *)fat_info->RsvdSecCnt, (char *)(BPB + 14), 2);
-	memcpy((char *)fat_info->NumFATs, (char *)(BPB + 16), 1);
-	memcpy((char *)fat_info->RootClus, (char *)(BPB + 44), 4);
-	memcpy((char *)fat_info->RsvdSecCnt, (char *)(BPB + 14), 2);
+	memcpy(&fat_info->BytePerSec, BPB + 11, 2);
+	memcpy(&fat_info->SecPerClust, BPB + 13, 1);
+	memcpy(&fat_info->RsvdSecCnt, BPB + 14, 2);
+	memcpy(&fat_info->NumFATs, BPB + 16, 1);
+	memcpy(&fat_info->RootClus, BPB + 44, 4);
+	memcpy(&fat_info->FATSz32, BPB + 36, 4);
 	free(BPB);
 	return(fat_info);
 }

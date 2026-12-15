@@ -13,6 +13,10 @@ void	put_partitions(struct partition *part)
 		if ((part[i]).partition_type)
 		{
 			put_size((part[i]).sec_count * 512);
+			if (part[i].partition_type == 0x0C)
+				kprint(" FAT32");
+			else
+				kprint(" RAW");
 			kprint(", ");
 		}
 		i++;

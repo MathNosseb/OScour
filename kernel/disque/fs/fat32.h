@@ -33,5 +33,5 @@ typedef struct __attribute__((packed))	s_fat_directory_entry
 	uint32_t	file_size;
 }	t_directory;
 
-struct partition	*create_fat32_partition(int disk_num);
+t_partition	*create_fat32_partition(int disk_num);
 

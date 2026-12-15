@@ -1,7 +1,7 @@
 #pragma once
 #include "disk.h"
 
-struct  partition
+typedef struct __attribute__((packed))	s_partition
 {
 	uint8_t		flag;
 	uint8_t		start_high_chs;
@@ -11,8 +11,8 @@ struct  partition
 	uint16_t	end_low_chs;
 	uint32_t	start_lba;
 	uint32_t	sec_count;
-}__attribute__((packed));
+}	t_partition;
 
-void				put_partitions(struct partition *part);
-struct partition	*get_partitions(int disk_num);
-struct partition	*create_partition(int disk_num, uint32_t start_lba, uint32_t sec_count, int part_number);
+void				put_partitions(t_partition *part);
+t_partition	*get_partitions(int disk_num);
+t_partition	*create_partition(int disk_num, uint32_t start_lba, uint32_t sec_count, int part_number);

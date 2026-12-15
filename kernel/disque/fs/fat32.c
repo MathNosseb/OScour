@@ -3,7 +3,7 @@
 
 void	fill_FAT_sector(void *adr, uint32_t HiddSec, uint32_t TotSec32, uint32_t FATSz32);
 
-static void	initialize_FAT_sector(int disk_num, uint32_t FATSz32, struct partition *new)
+static void	initialize_FAT_sector(int disk_num, uint32_t FATSz32, t_partition *new)
 {
 	uint8_t		BPB[512];
 	uint32_t	FAT[128];
@@ -20,13 +20,13 @@ static void	initialize_FAT_sector(int disk_num, uint32_t FATSz32, struct partiti
 	write_ata(disk_num, new->start_lba + 32 + FATSz32, (uint8_t *)FAT, 512);
 }
 
-static struct partition	*find_first_free_partition(struct t_disk_info *disk)
+static t_partition	*find_first_free_partition(struct t_disk_info *disk)
 {
 	int					i;
 	uint32_t			start_lba;
 	uint32_t			sec_count;
-	struct partition	*new;
-	struct partition	*parts;
+	t_partition	*new;
+	t_partition	*parts;
 
 	i = 0;
 	new = NULL;
@@ -56,10 +56,10 @@ static struct partition	*find_first_free_partition(struct t_disk_info *disk)
 	return (NULL);
 }
 
-struct partition	*create_fat32_partition(int disk_num)
+t_partition	*create_fat32_partition(int disk_num)
 {
 	uint32_t			FAT_size;
-	struct partition	*new;
+	t_partition	*new;
 	struct t_disk_info	*disk_info;
 
 	disk_info = get_disk_info(disk_num);

@@ -11,7 +11,7 @@ struct	t_disk_info
 	int					disk_number;
 	char				*name;
 	uint32_t			sector_number;
-	struct partition	*parts;
+	t_partition	*parts;
 };
 
 void		read_ata(int disk_num, uint32_t lba, int sec_number);

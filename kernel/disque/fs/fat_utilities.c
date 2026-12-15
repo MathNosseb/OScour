@@ -1,9 +1,14 @@
 #include "fat32.h"
 #include "fat_info.h"
 
+uint32_t	find_free_cluster(t_partition part)
+{
+	
+}
+
 /*
 void    put_directory_entry(int attribute, uint32_t first_cluster,
-	char *name, uint32_t Vcluster, struct partition *part, int disk_num)
+	char *name, uint32_t Vcluster, t_partition *part, int disk_num)
 {
     t_directory *entry;
 	t_fat_info	*fat_info;

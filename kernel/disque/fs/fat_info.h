@@ -11,5 +11,5 @@ typedef struct s_fat_info
 	uint32_t	FATSz32;
 }	t_fat_info;
 
-t_fat_info  *get_FAT_info(struct partition FAT_part, int disk_num);
-uint32_t    compute_FAT_size(struct partition *part);
+t_fat_info  *get_FAT_info(t_partition FAT_part, int disk_num);
+uint32_t    compute_FAT_size(t_partition *part);

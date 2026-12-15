@@ -1,7 +1,7 @@
 #include "fat32.h"
 #include "fat_info.h"
 
-t_fat_info	*get_FAT_info(struct partition FAT_part, int disk_num)
+t_fat_info	*get_FAT_info(t_partition FAT_part, int disk_num)
 {
 	t_fat_info  *fat_info;
 	uint8_t     *BPB;
@@ -31,7 +31,7 @@ t_fat_info	*get_FAT_info(struct partition FAT_part, int disk_num)
 	return(fat_info);
 }
 
-uint32_t	compute_FAT_size(struct partition *part)
+uint32_t	compute_FAT_size(t_partition *part)
 {
 	uint32_t	max_sectors;
 	uint32_t	nbr_clusters;

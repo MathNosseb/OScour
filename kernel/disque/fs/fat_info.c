@@ -23,8 +23,10 @@ t_fat_info	*get_FAT_info(struct partition FAT_part, int disk_num)
 	fat_info->OemName[8] = '\0';
 	memcpy((char *)fat_info->BytePerSec, (char *)(BPB + 11), 2);
 	memcpy((char *)fat_info->SecPerClust, (char *)(BPB + 13), 1);
+	memcpy((char *)fat_info->RsvdSecCnt, (char *)(BPB + 14), 2);
 	memcpy((char *)fat_info->NumFATs, (char *)(BPB + 16), 1);
 	memcpy((char *)fat_info->RootClus, (char *)(BPB + 44), 4);
+	memcpy((char *)fat_info->RsvdSecCnt, (char *)(BPB + 14), 2);
 	free(BPB);
 	return(fat_info);
 }

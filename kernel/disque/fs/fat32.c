@@ -56,17 +56,18 @@ static struct partition	*find_first_free_partition(struct t_disk_info *disk)
 	return (NULL);
 }
 
-void	create_fat32_partition(int disk_num)
+struct partition	*create_fat32_partition(int disk_num)
 {
 	uint32_t			FAT_size;
 	struct partition	*new;
 	struct t_disk_info	*disk_info;
 
 	disk_info = get_disk_info(disk_num);
+	new = NULL;
 	if (!disk_info)
 	{
 		kprint("Echec de la création de partition\n");
-		return ;
+		return (NULL);
 	}
 	new = find_first_free_partition(disk_info);
 	if (new)
@@ -75,10 +76,10 @@ void	create_fat32_partition(int disk_num)
 		if (FAT_size)
 			initialize_FAT_sector(disk_num, FAT_size, new);	
 		else
-			kprint("Erreur disque trop petit");
-		free(new);
+			kprint("Erreur disque trop petit");			
 	}
 	free(disk_info->parts);
 	free(disk_info->name);
 	free(disk_info);
+	return (new);
 }

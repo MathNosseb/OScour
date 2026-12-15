@@ -20,7 +20,7 @@ void	kernel_main(void)
 	init_entry();
 	load_art();
 	init_memory_info();
-	create_fat32_partition(0);
+	struct partition *fat_part = create_fat32_partition(0);
 	put_fonctions();
 	shell_loop();
 }
